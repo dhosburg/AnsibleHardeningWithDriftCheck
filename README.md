@@ -13,13 +13,13 @@ what is in the repository and how to run it.
 
 ## Environment
 
-| Component | Version |
-| --- | --- |
-| OS | Rocky Linux 10.2 |
-| OpenSCAP | 1.4.4 |
-| SCAP Security Guide | 0.1.82-2.el10_2.rocky.1.1.noarch |
-| ansible-core | 2.21.5 |
-| Profile | CIS RHEL 10 Benchmark Level 2 - Server (`xccdf_org.ssgproject.content_profile_cis`) |
+| Component           | Version                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| OS                  | Rocky Linux 10.2                                                                    |
+| OpenSCAP            | 1.4.4                                                                               |
+| SCAP Security Guide | 0.1.82-2.el10_2.rocky.1.1.noarch                                                    |
+| ansible-core        | 2.21.5                                                                              |
+| Profile             | CIS RHEL 10 Benchmark Level 2 - Server (`xccdf_org.ssgproject.content_profile_cis`) |
 
 Single lab host, assessed and remediated locally. Nothing here has been run
 against a fleet.
@@ -28,16 +28,16 @@ against a fleet.
 
 ## Files
 
-| File | What it is |
-| --- | --- |
-| `site.yml` | The hardening baseline. 17 tasks: four map to prioritized findings, 13 are supporting baseline items. |
-| `drift-check.sh` | Drift detector. Runs the baseline in check mode and reports whether the host still matches it. |
-| `results-compare.sh` | Compares two scan result sets rule by rule, so a remediation claim can be tied to named rules rather than to a change in the totals. |
-| `POAM.md` | The six prioritized findings, their 800-53r5 control mappings, and their current disposition. |
-| `report-baseline.html` | OpenSCAP report, pre-remediation scan. |
-| `report-after.html` | OpenSCAP report, post-remediation scan. |
-| `index.html` | A copy of `report-after.html`, served as the GitHub Pages landing page. |
-| `openscap-fix.yml` | **Generated, reviewed, never executed.** See the warning below. |
+| File                   | What it is                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `site.yml`             | The hardening baseline. 17 tasks: four map to prioritized findings, 13 are supporting baseline items.                                |
+| `drift-check.sh`       | Drift detector. Runs the baseline in check mode and reports whether the host still matches it.                                       |
+| `results-compare.sh`   | Compares two scan result sets rule by rule, so a remediation claim can be tied to named rules rather than to a change in the totals. |
+| `POAM.md`              | The six prioritized findings, their 800-53r5 control mappings, and their current disposition.                                        |
+| `report-baseline.html` | OpenSCAP report, pre-remediation scan.                                                                                               |
+| `report-after.html`    | OpenSCAP report, post-remediation scan.                                                                                              |
+| `index.html`           | A copy of `report-after.html`, served as the GitHub Pages landing page.                                                              |
+| `openscap-fix.yml`     | **Generated, reviewed, never executed.** See the warning below.                                                                      |
 
 The XCCDF results XML files (`results-baseline.xml`, `results-after.xml`) were
 removed from the repository for size. `results-compare.sh` reads either the XML
@@ -85,11 +85,11 @@ account instead; that limitation is discussed in the report.
 
 ### Drift detector exit codes
 
-| Exit | Meaning |
-| --- | --- |
-| `0` | Compliant. No task would change. |
-| `1` | Drifted. At least one task would change; the changed tasks are printed. |
-| `2` | Undetermined. The playbook failed, or its output could not be parsed. |
+| Exit | Meaning                                                                 |
+| ---- | ----------------------------------------------------------------------- |
+| `0`  | Compliant. No task would change.                                        |
+| `1`  | Drifted. At least one task would change; the changed tasks are printed. |
+| `2`  | Undetermined. The playbook failed, or its output could not be parsed.   |
 
 State `2` exists on purpose. An earlier version of this script treated an
 unparseable result as "no drift" and reported a compliant host while drift was
@@ -108,26 +108,26 @@ now fails closed: any parse failure is an error, not a pass.
 
 439 rules evaluated, 34 not applicable.
 
-| Scan | Pass | Fail |
-| --- | --- | --- |
-| Baseline | 194 | 211 |
-| Post-remediation | 198 | 207 |
+| Scan             | Pass | Fail |
+| ---------------- | ---- | ---- |
+| Baseline         | 194  | 211  |
+| Post-remediation | 198  | 207  |
 
 Six rules changed result between the two scans:
 
-| Rule | Baseline | After | Why |
-| --- | --- | --- | --- |
-| `sshd_disable_empty_passwords` | fail | pass | POAM-01, remediated |
-| `sshd_disable_root_login` | fail | pass | POAM-03, remediated |
-| `accounts_password_pam_enforce_root` | fail | pass | POAM-04, remediated |
-| `accounts_tmout` | fail | pass | POAM-06, remediated |
-| `sshd_set_max_auth_tries` | fail | pass | Not a prioritized finding. Closed as a side effect of `MaxAuthTries 4` in the SSH drop-in. |
-| `file_permissions_unauthorized_world_writable` | pass | fail | Regression. Not caused by any task in the baseline; cause not established. |
+| Rule                                           | Baseline | After | Why                                                                                        |
+| ---------------------------------------------- | -------- | ----- | ------------------------------------------------------------------------------------------ |
+| `sshd_disable_empty_passwords`                 | fail     | pass  | POAM-01, remediated                                                                        |
+| `sshd_disable_root_login`                      | fail     | pass  | POAM-003, remediated                                                                       |
+| `accounts_password_pam_enforce_root`           | fail     | pass  | POAM-004, remediated                                                                       |
+| `accounts_tmout`                               | fail     | pass  | POAM-06, remediated                                                                        |
+| `sshd_set_max_auth_tries`                      | fail     | pass  | Not a prioritized finding. Closed as a side effect of `MaxAuthTries 4` in the SSH drop-in. |
+| `file_permissions_unauthorized_world_writable` | pass     | fail  | Regression. Not caused by any task in the baseline; cause not established.                 |
 
 Five rules closed and one regressed, which nets to the four-rule improvement in
 the totals. Of the six prioritized findings, four closed at the rescan, one
-(POAM-05) was fixed after the rescan and verified by other means, and one
-(POAM-02) remains open. `POAM.md` has the detail.
+(POAM-005) was fixed after the rescan and verified by other means, and one
+(POAM-002) remains open. `POAM.md` has the detail.
 
 ---
 
