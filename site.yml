@@ -1,8 +1,8 @@
 ---
 - name: CIS-aligned hardening baseline (Rocky Linux 10)
   hosts: all
-  connection: local
   become: true
+  connection: local
 
   handlers:
     - name: Reload audit rules
@@ -21,25 +21,25 @@
         dest: /etc/ssh/sshd_config.d/00-hardening.conf
         owner: root
         group: root
-        mode: '0600'
+        mode: "0600"
         content: |
           PermitRootLogin no
           PermitEmptyPasswords no
           MaxAuthTries 4
       notify: Reload sshd
 
-    - name: Verify sshd configuration parses
-      ansible.builtin.command: sshd -t
-      changed_when: false
-
     - name: Align root login directive in main sshd_config
       ansible.builtin.lineinfile:
         path: /etc/ssh/sshd_config
         regexp: '^\s*#?\s*PermitRootLogin\s+'
-        line: 'PermitRootLogin no'
+        line: "PermitRootLogin no"
         state: present
-        validate: '/usr/sbin/sshd -t -f %s'
+        validate: "/usr/sbin/sshd -t -f %s"
       notify: Reload sshd
+
+    - name: Verify sshd configuration parses
+      ansible.builtin.command: sshd -t
+      changed_when: false
 
     # POAM-002: accounts with empty password fields
     - name: Read the shadow database
@@ -60,13 +60,15 @@
       ansible.builtin.lineinfile:
         path: /etc/security/pwquality.conf
         regexp: '^\s*#?\s*enforce_for_root\b'
-        line: 'enforce_for_root'
+        line: "enforce_for_root"
         state: present
 
     # POAM-005: audit modifications to the account databases
-    - name: Ensure auditd is installed
+    - name: Ensure auditd and its rules infrastructure are installed
       ansible.builtin.dnf:
-        name: audit
+        name:
+          - audit
+          - audit-rules
         state: present
 
     - name: Ensure audit rules directory exists
@@ -75,14 +77,14 @@
         state: directory
         owner: root
         group: root
-        mode: '0750'
+        mode: "0750"
 
     - name: Deploy account-database audit rules
       ansible.builtin.copy:
         dest: /etc/audit/rules.d/50-usergroup-modification.rules
         owner: root
         group: root
-        mode: '0640'
+        mode: "0640"
         content: |
           -w /etc/group -p wa -k audit_rules_usergroup_modification
           -w /etc/gshadow -p wa -k audit_rules_usergroup_modification
@@ -103,7 +105,7 @@
         dest: /etc/profile.d/tmout.sh
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
         content: |
           typeset -xr TMOUT=900
 
@@ -113,7 +115,7 @@
         path: "{{ item }}"
         owner: root
         group: root
-        mode: '0000'
+        mode: "0000"
       loop:
         - /etc/shadow
         - /etc/gshadow
